@@ -18,6 +18,10 @@ class LanceDBTypedDict(CommonTypedDict):
         str,
         click.option("--uri", type=str, help="URI connection string", required=True),
     ]
+    region: Annotated[
+        str | None,
+        click.option("--region", type=str, help="LanceDB Cloud region (e.g., us-east-1)", required=False),
+    ]
     token: Annotated[
         str | None,
         click.option("--token", type=str, help="Authentication token", required=False),
@@ -34,6 +38,7 @@ def LanceDB(**parameters: Unpack[LanceDBTypedDict]):
         db_config=LanceDBConfig(
             db_label=parameters["db_label"],
             uri=parameters["uri"],
+            region=parameters.get("region"),
             token=SecretStr(parameters["token"]) if parameters.get("token") else None,
         ),
         db_case_config=_lancedb_case_config.get("NONE")(),
@@ -51,6 +56,7 @@ def LanceDBAutoIndex(**parameters: Unpack[LanceDBTypedDict]):
         db_config=LanceDBConfig(
             db_label=parameters["db_label"],
             uri=parameters["uri"],
+            region=parameters.get("region"),
             token=SecretStr(parameters["token"]) if parameters.get("token") else None,
         ),
         db_case_config=_lancedb_case_config.get(IndexType.AUTOINDEX)(),
@@ -104,6 +110,7 @@ def LanceDBIVFPQ(**parameters: Unpack[LanceDBIVFPQTypedDict]):
         db_config=LanceDBConfig(
             db_label=parameters["db_label"],
             uri=parameters["uri"],
+            region=parameters.get("region"),
             token=SecretStr(parameters["token"]) if parameters.get("token") else None,
         ),
         db_case_config=LanceDBIndexConfig(
@@ -135,6 +142,7 @@ def LanceDBHNSW(**parameters: Unpack[LanceDBHNSWTypedDict]):
         db_config=LanceDBConfig(
             db_label=parameters["db_label"],
             uri=parameters["uri"],
+            region=parameters.get("region"),
             token=SecretStr(parameters["token"]) if parameters.get("token") else None,
         ),
         db_case_config=LanceDBHNSWIndexConfig(

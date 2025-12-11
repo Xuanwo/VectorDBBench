@@ -9,11 +9,13 @@ class LanceDBConfig(DBConfig):
     db_label: str
     uri: str
     token: SecretStr | None = None
+    region: str | None = None
 
     def to_dict(self) -> dict:
         return {
             "uri": self.uri,
             "token": self.token.get_secret_value() if self.token else None,
+            "region": self.region,
         }
 
 

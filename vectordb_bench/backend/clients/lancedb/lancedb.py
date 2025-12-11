@@ -32,12 +32,14 @@ class LanceDB(VectorDB):
         self.table_name = collection_name
         self.dim = dim
         self.uri = db_config["uri"]
+        self.region = getattr(db_config, "region", None)
+        self.api_key = db_config.token.get_secret_value() if getattr(db_config, "token", None) else None
         # avoid the search_param being called every time during the search process
         self.search_config = db_case_config.search_param()
 
         log.info(f"Search config: {self.search_config}")
 
-        db = lancedb.connect(self.uri)
+        db = self._connect()
 
         if drop_old:
             try:
@@ -55,7 +57,7 @@ class LanceDB(VectorDB):
 
     @contextmanager
     def init(self):
-        self.db = lancedb.connect(self.uri)
+        self.db = self._connect()
         self.table = self.db.open_table(self.table_name)
         yield
         self.db = None
@@ -108,3 +110,12 @@ class LanceDB(VectorDB):
             # Better recall with IVF_PQ (though still bad) but breaks HNSW: https://github.com/lancedb/lancedb/issues/2369
             if self.case_config.index in (IndexType.IVFPQ, IndexType.AUTOINDEX):
                 self.table.optimize()
+
+    def _connect(self):
+        connect_kwargs = {}
+        if self.api_key:
+            connect_kwargs["api_key"] = self.api_key
+        if self.region:
+            connect_kwargs["region"] = self.region
+
+        return lancedb.connect(self.uri, **connect_kwargs)
